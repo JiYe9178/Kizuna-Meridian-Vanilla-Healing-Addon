@@ -8,7 +8,8 @@
     "fabric-gametest": [
       "dev.kizuna.meridian.healing.test.HealingGameTest",
       "dev.kizuna.meridian.healing.test.InjuryGameTest",
-      "dev.kizuna.meridian.healing.test.InjuryUnbindGameTest"
+      "dev.kizuna.meridian.healing.test.InjuryUnbindGameTest",
+      "dev.kizuna.meridian.healing.test.CrippledHandConjureGameTest"
     ],
     "meridian_health_host": ["dev.kizuna.meridian.healing.test.HealingGameTest"]
   }

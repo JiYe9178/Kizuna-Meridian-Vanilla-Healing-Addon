@@ -83,6 +83,10 @@ public final class InjuryFabric {
             entity.setSprinting(false);
         }
         boolean mainArmLeft = entity.getMainArm() == HumanoidArm.LEFT;
+        boolean mainHandCrippled = mainArmLeft ? burden.dropLeft() : burden.dropRight();
+        if (mainHandCrippled && entity instanceof Mob mob) {
+            CrippledHandActions.interrupt(mob, (ServerLevel) entity.level());
+        }
         if (burden.dropLeft()) {
             drop(entity, mainArmLeft ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND);
         }
@@ -148,8 +152,10 @@ public final class InjuryFabric {
 
     private static void drop(LivingEntity entity, InteractionHand hand) {
         // 这只手归零了，拿不住东西：手里的掉在脚下。之后再放进这只手的也一样掉。
+        // 生物这只手的掉落率是 0（货郎的收纳袋、剧情道具）时不掉：这类东西本来就不从生物身上流出去，掉了就能刷。
+        // 它留在手里，只是这只手用不了（见 cannotHold 和 startUsingItem 的拦截）。
         ItemStack held = entity.getItemInHand(hand);
-        if (held.isEmpty()) {
+        if (held.isEmpty() || neverDrops(entity, hand)) {
             return;
         }
         entity.setItemInHand(hand, ItemStack.EMPTY);
@@ -157,6 +163,11 @@ public final class InjuryFabric {
         if (dropped != null) {
             dropped.setPickUpDelay(DROP_PICKUP_DELAY_TICKS);
         }
+    }
+
+    private static boolean neverDrops(LivingEntity entity, InteractionHand hand) {
+        EquipmentSlot slot = hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
+        return entity instanceof Mob mob && mob.getDropChances().byEquipment(slot) <= 0;
     }
 
     /** 这个装备槽是不是一只归零了的手：是的话什么也拿不住，生物也不往里捡东西。 */
